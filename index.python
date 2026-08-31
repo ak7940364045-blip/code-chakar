@@ -1,0 +1,333 @@
+```python
+from flask import Flask, request, jsonify, render_template
+import os
+
+app = Flask(__name__)
+
+# Folder for uploaded learning materials
+UPLOAD_FOLDER = "uploads"
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+
+
+# -----------------------------------------
+# HOME PAGE
+# -----------------------------------------
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
+# -----------------------------------------
+# COMPETENCY GAP ANALYSIS
+# -----------------------------------------
+
+@app.route("/competency", methods=["POST"])
+def competency_analysis():
+
+    data = request.get_json()
+
+    # Example competency scores
+    skills = data.get("skills", {
+        "Statistical Analysis": 60,
+        "Python": 55,
+        "Data Visualization": 70,
+        "Official Statistics": 85
+    })
+
+    result = []
+
+    for skill, score in skills.items():
+
+        if score < 60:
+            gap = "High"
+            recommendation = "Intensive training recommended"
+
+        elif score < 80:
+            gap = "Medium"
+            recommendation = "Additional practice recommended"
+
+        else:
+            gap = "Low"
+            recommendation = "Continue advanced learning"
+
+        result.append({
+            "skill": skill,
+            "score": score,
+            "gap": gap,
+            "recommendation": recommendation
+        })
+
+    return jsonify({
+        "message": "Competency analysis completed",
+        "results": result
+    })
+
+
+# -----------------------------------------
+# PERSONALIZED TRAINING
+# -----------------------------------------
+
+@app.route("/training", methods=["POST"])
+def training_recommendation():
+
+    data = request.get_json()
+
+    skill = data.get("skill", "").lower()
+
+    training = {
+
+        "python": {
+            "course": "Python for Statistical Analysis",
+            "duration": "3 Weeks",
+            "level": "Beginner"
+        },
+
+        "statistical analysis": {
+            "course": "Statistical Data Analysis",
+            "duration": "4 Weeks",
+            "level": "Intermediate"
+        },
+
+        "data visualization": {
+            "course": "Data Visualization and Dashboards",
+            "duration": "2 Weeks",
+            "level": "Intermediate"
+        },
+
+        "official statistics": {
+            "course": "Introduction to Official Statistics",
+            "duration": "2 Weeks",
+            "level": "Beginner"
+        }
+    }
+
+    recommendation = training.get(skill)
+
+    if recommendation is None:
+        recommendation = {
+            "course": "General Statistical Learning",
+            "duration": "3 Weeks",
+            "level": "Beginner"
+        }
+
+    return jsonify(recommendation)
+
+
+# -----------------------------------------
+# UPLOAD LEARNING MATERIAL
+# -----------------------------------------
+
+@app.route("/upload", methods=["POST"])
+def upload_material():
+
+    if "file" not in request.files:
+        return jsonify({
+            "error": "No file uploaded"
+        }), 400
+
+    file = request.files["file"]
+
+    if file.filename == "":
+        return jsonify({
+            "error": "No file selected"
+        }), 400
+
+    filepath = os.path.join(
+        app.config["UPLOAD_FOLDER"],
+        file.filename
+    )
+
+    file.save(filepath)
+
+    return jsonify({
+        "message": "Learning material uploaded successfully",
+        "filename": file.filename
+    })
+
+
+# -----------------------------------------
+# AI MCQ GENERATOR
+# -----------------------------------------
+
+@app.route("/generate-quiz", methods=["POST"])
+def generate_quiz():
+
+    data = request.get_json()
+
+    topic = data.get(
+        "topic",
+        "Official Statistics"
+    )
+
+    # Sample MCQs
+    questions = [
+
+        {
+            "question":
+                "What is the main purpose of official statistics?",
+
+            "options": [
+                "Provide reliable information for decision-making",
+                "Create advertisements",
+                "Develop computer games",
+                "Design websites"
+            ],
+
+            "answer":
+                "Provide reliable information for decision-making"
+        },
+
+        {
+            "question":
+                "Which programming language is widely used for statistical analysis?",
+
+            "options": [
+                "Python",
+                "HTML",
+                "CSS",
+                "XML"
+            ],
+
+            "answer":
+                "Python"
+        },
+
+        {
+            "question":
+                "What is data visualization?",
+
+            "options": [
+                "Representing data using charts and graphs",
+                "Deleting data",
+                "Hiding data",
+                "Copying data"
+            ],
+
+            "answer":
+                "Representing data using charts and graphs"
+        }
+    ]
+
+    return jsonify({
+        "topic": topic,
+        "questions": questions
+    })
+
+
+# -----------------------------------------
+# QUIZ SCORE
+# -----------------------------------------
+
+@app.route("/quiz-score", methods=["POST"])
+def quiz_score():
+
+    data = request.get_json()
+
+    answers = data.get("answers", [])
+
+    correct_answers = [
+        "Provide reliable information for decision-making",
+        "Python",
+        "Representing data using charts and graphs"
+    ]
+
+    score = 0
+
+    for i in range(min(len(answers), len(correct_answers))):
+
+        if answers[i] == correct_answers[i]:
+            score += 1
+
+    total = len(correct_answers)
+
+    percentage = (score / total) * 100
+
+    return jsonify({
+        "score": score,
+        "total": total,
+        "percentage": round(percentage, 2)
+    })
+
+
+# -----------------------------------------
+# iGOT KARMAYOGI INTEGRATION PLACEHOLDER
+# -----------------------------------------
+
+@app.route("/igot", methods=["GET"])
+def igot():
+
+    return jsonify({
+        "platform": "iGOT Karmayogi",
+        "status": "Integration ready",
+        "message":
+            "Relevant iGOT courses can be connected here through approved APIs."
+    })
+
+
+# -----------------------------------------
+# AI ASSISTANT
+# -----------------------------------------
+
+@app.route("/ai-assistant", methods=["POST"])
+def ai_assistant():
+
+    data = request.get_json()
+
+    question = data.get("question", "")
+
+    if not question:
+        return jsonify({
+            "answer": "Please enter a question."
+        })
+
+    question_lower = question.lower()
+
+    if "python" in question_lower:
+
+        answer = (
+            "Python is a programming language widely used "
+            "for statistical analysis, data processing and AI."
+        )
+
+    elif "statistics" in question_lower:
+
+        answer = (
+            "Statistics involves collecting, analyzing and "
+            "interpreting data to support decision-making."
+        )
+
+    elif "igot" in question_lower:
+
+        answer = (
+            "iGOT Karmayogi is a digital learning ecosystem "
+            "designed to support capacity building."
+        )
+
+    else:
+
+        answer = (
+            "Based on your question, I recommend reviewing "
+            "your personalized learning modules."
+        )
+
+    return jsonify({
+        "question": question,
+        "answer": answer
+    })
+
+
+# -----------------------------------------
+# RUN APPLICATION
+# -----------------------------------------
+
+if __name__ == "__main__":
+
+    app.run(
+        debug=True,
+        host="127.0.0.1",
+        port=5000
+    )
+```
